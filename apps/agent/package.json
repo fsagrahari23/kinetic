@@ -1,0 +1,11 @@
+{
+  "name": "@kinetic/agent",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kinetic host agent (Python). This file only exposes its tasks to the monorepo; dependencies are in requirements.txt.",
+  "license": "MIT",
+  "scripts": {
+    "start": "python agent.py",
+    "test": "python -m pytest -q tests"
+  }
+}

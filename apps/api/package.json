@@ -1,0 +1,14 @@
+{
+  "name": "@kinetic/api",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Kinetic API (Python, FastAPI). This file only exposes its tasks to the monorepo; dependencies are in pyproject.toml.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "python -m uvicorn main:app --reload --port 8000",
+    "test": "python -m pytest -q",
+    "migrate": "python -m kinetic_api.cli migrate",
+    "worker": "python -m kinetic_api.worker",
+    "openapi": "python scripts/export_openapi.py ../../packages/api-client/openapi.json"
+  }
+}

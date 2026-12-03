@@ -1,0 +1,81 @@
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+build/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+.vscode/
+.claude/
+.turbo/
+
+
+# Python / Backend / Agent
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Docker
+.docker/
+
+# IDE / OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Other temp files
+*.log
+scratch/
+
+**dist
+**build
+**release
+todo.txt
+*.db
+
+apps/agent/host_config.json
+apps/agent/.env
+apps/agent/machine_id.txt
+apps/agent/machine_key.txt
+apps/agent/agent_secret.txt
+
+# Backend development secret (generated when JWT_SECRET_KEY is unset)
+apps/api/.kinetic_dev_secret
+.pytest_cache/
+
+# AI agent auto-generated files
+AGENTS.md
+CLAUDE.md
+.codex/
+
+# Next.js auto-generated
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Provider app local config
+apps/desktop/.env
+apps/desktop/host_config.json
+# Turborepo
+.turbo/
+
+# /brag launch-video intermediates (frames, captures, scripts output)
+brag-output/work/
+brag-output-*/work/

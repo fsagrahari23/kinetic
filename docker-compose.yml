@@ -1,0 +1,151 @@
+# Kinetic server stack.
+#   cp .env.example .env        # set POSTGRES_PASSWORD and JWT_SECRET_KEY
+#   docker compose up --build
+#
+#   db        PostgreSQL: accounts, machines, sessions, credits
+#   redis     shared rate-limit counters for every API process (nothing durable)
+#   migrate   one-shot: applies migrations and creates the first admin, then exits
+#   backend   the API (several uvicorn processes)
+#   worker    the scheduler: timeouts, idle/max-session stops, credit settlement
+#   frontend  the website
+#
+# GPU machines run the host agent separately (see CONTRIBUTING.md).
+# The first start prints a generated admin password: docker compose logs migrate
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-kinetic}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kinetic}
+  REDIS_URL: redis://redis:6379/0
+  KINETIC_ENV: ${KINETIC_ENV:-development}
+  # Shared by every API process and kept across rebuilds, so sign-ins stay valid.
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@kinetic.local}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
+  BACKEND_PUBLIC_URL: ${BACKEND_PUBLIC_URL:-http://localhost:8000}
+  ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+  DEFAULT_QUOTA_VRAM_GB: ${DEFAULT_QUOTA_VRAM_GB:-2}
+  DEFAULT_QUOTA_CPU_CORES: ${DEFAULT_QUOTA_CPU_CORES:-2}
+  DEFAULT_QUOTA_RAM_GB: ${DEFAULT_QUOTA_RAM_GB:-4}
+  CREDITS_ENABLED: ${CREDITS_ENABLED:-false}
+  CREDITS_STARTING_BALANCE: ${CREDITS_STARTING_BALANCE:-20}
+  CREDITS_SPEND_PER_VRAM_GB_HOUR: ${CREDITS_SPEND_PER_VRAM_GB_HOUR:-1}
+  CREDITS_EARN_PER_VRAM_GB_HOUR: ${CREDITS_EARN_PER_VRAM_GB_HOUR:-1}
+  IDLE_CHECK_AFTER_HOURS: ${IDLE_CHECK_AFTER_HOURS:-8}
+  IDLE_GPU_PERCENT: ${IDLE_GPU_PERCENT:-5}
+  MAX_SESSION_HOURS: ${MAX_SESSION_HOURS:-48}
+  SCHEDULER_INTERVAL_SECONDS: ${SCHEDULER_INTERVAL_SECONDS:-30}
+  # The migrate job and the worker do these; the API only serves requests.
+  RUN_MIGRATIONS_ON_STARTUP: "false"
+  RUN_SCHEDULER_IN_API: "false"
+
+x-backend-image: &backend-image
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: kinetic-backend:local
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kinetic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-kinetic}
+    ports:
+      - "127.0.0.1:5432:5432"   # reachable from this machine only (for running the API by hand)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kinetic} -d ${POSTGRES_DB:-kinetic}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Only short-lived counters live here, so no persistence and a small memory cap.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    <<: *backend-image
+    command: ["python", "-m", "kinetic_api.cli", "migrate"]
+    environment:
+      <<: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *backend-image
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      # uvicorn worker processes. Each holds up to DB_POOL_SIZE + DB_MAX_OVERFLOW connections.
+      WEB_CONCURRENCY: ${API_WORKERS:-2}
+      # Desktop app installers offered at /downloads (built with `npm run dist:all -w @kinetic/desktop`).
+      DOWNLOADS_DIR: /downloads
+    volumes:
+      - ${DOWNLOADS_PATH:-./apps/desktop/release}:/downloads:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      # BIND_ADDRESS=0.0.0.0 makes the API and website reachable from other devices on your network.
+      - "${BIND_ADDRESS:-127.0.0.1}:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  worker:
+    <<: *backend-image
+    command: ["python", "-m", "kinetic_api.worker"]
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "kinetic_api.worker", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_BACKEND_URL: ${BACKEND_PUBLIC_URL:-http://localhost:8000}
+        NEXT_PUBLIC_RELEASES_URL: ${NEXT_PUBLIC_RELEASES_URL:-}
+        NEXT_PUBLIC_REPO_URL: ${NEXT_PUBLIC_REPO_URL:-}
+    restart: unless-stopped
+    environment:
+      # The web server talks to the API over the compose network.
+      BACKEND_INTERNAL_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:3000:3000"
+
+volumes:
+  postgres_data:

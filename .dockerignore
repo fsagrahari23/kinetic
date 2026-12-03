@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/dist
+**/release
+**/.venv
+**/venv
+**/__pycache__
+**/*.db
+**/.env
+**/.env.*
+!**/.env.example
+**/.kinetic_dev_secret
+apps/agent/machine_id.txt
+apps/agent/machine_key.txt
+apps/agent/agent_secret.txt
+apps/agent/host_config.json

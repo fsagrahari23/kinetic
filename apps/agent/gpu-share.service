@@ -1,0 +1,32 @@
+# systemd unit for the Kinetic host agent (Linux).
+#
+# Install for user "alice" (agent in /home/alice/kinetic-agent, enrolled once already):
+#   sudo cp gpu-share.service /etc/systemd/system/kinetic-agent@.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now kinetic-agent@alice
+#   journalctl -u kinetic-agent@alice -f
+#
+# Put BACKEND_URL (and KINETIC_ENROLL_TOKEN for the first run only) in
+# /home/alice/kinetic-agent/.env — see apps/agent/.env.example.
+
+[Unit]
+Description=Kinetic GPU host agent
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/kinetic-agent
+Environment=HEADLESS=1
+ExecStart=/usr/bin/python3 /home/%i/kinetic-agent/agent.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kinetic-agent
+
+[Install]
+WantedBy=multi-user.target

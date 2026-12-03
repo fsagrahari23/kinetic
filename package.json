@@ -1,0 +1,35 @@
+{
+  "name": "kinetic",
+  "private": true,
+  "description": "Kinetic: community GPU sharing. Monorepo: apps/ (api, web, desktop, agent) and packages/ (ui, api-client)",
+  "license": "MIT",
+  "packageManager": "npm@11.20.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup:python": "python -m pip install -e \"apps/api[dev]\" -r apps/agent/requirements.txt pytest",
+    "dev:api": "npm run dev -w @kinetic/api",
+    "dev:web": "npm run dev -w @kinetic/web",
+    "dev:desktop": "npm run electron:dev -w @kinetic/desktop",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "check": "turbo run typecheck lint test build",
+    "api:generate": "npm run generate -w @kinetic/api-client",
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "release:desktop": "node scripts/release-desktop.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.28.2": true
+  }
+}
