@@ -1,0 +1,13 @@
+# Who is asked to review pull requests. The last matching pattern wins.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Both maintainers need write access to the repository for their review to count.
+
+*                               @fsagrahari23 @gautam-ch
+
+# Security-sensitive parts: sign-in, machine keys, session access, and the code that runs on providers' machines.
+/apps/api/kinetic_api/core/     @fsagrahari23 @gautam-ch
+/apps/api/kinetic_api/api/      @fsagrahari23 @gautam-ch
+/apps/agent/                    @fsagrahari23 @gautam-ch
+/apps/desktop/electron/         @fsagrahari23 @gautam-ch
+/.github/                       @fsagrahari23 @gautam-ch

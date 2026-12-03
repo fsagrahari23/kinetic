@@ -1,0 +1,59 @@
+# Weekly pull requests that keep dependencies up to date.
+# Minor and patch updates are grouped into one PR per ecosystem to keep the noise down;
+# security fixes still arrive as soon as they're published (Dependabot security updates).
+version: 2
+updates:
+  # npm workspaces: website, desktop app, shared UI and API client (one lockfile at the root)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Electron majors change Chromium and Node; upgrade those by hand and test the installers.
+      - dependency-name: electron
+        update-types: [version-update:semver-major]
+
+  # API server
+  - package-ecosystem: pip
+    directory: /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      api-minor-and-patch:
+        update-types: [minor, patch]
+
+  # Host agent (runs on providers' machines)
+  - package-ecosystem: pip
+    directory: /apps/agent
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      agent-minor-and-patch:
+        update-types: [minor, patch]
+
+  # Base images
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/web
+      - /images/jupyter
+    schedule:
+      interval: weekly
+      day: monday
+
+  # The CI workflow's actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
