@@ -7,7 +7,7 @@ import hashlib
 import secrets
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from ..utils.time import utcnow
 from . import config
@@ -40,8 +40,9 @@ def create_access_token(user_id: str, is_admin: bool) -> str:
 
 def decode_access_token(token: str) -> dict:
     try:
-        payload = jwt.decode(token, config.JWT_SECRET_KEY, algorithms=[config.JWT_ALGORITHM])
-    except JWTError:
+        payload = jwt.decode(token, config.JWT_SECRET_KEY, algorithms=[config.JWT_ALGORITHM],
+                             options={"require": ["exp", "sub"]})
+    except jwt.PyJWTError:
         raise AuthenticationError("Invalid or expired token")
     if payload.get("sub") is None:
         raise AuthenticationError("Invalid token")

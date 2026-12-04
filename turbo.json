@@ -3,12 +3,22 @@
   "envMode": "loose",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["NEXT_PUBLIC_*"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ],
+      "env": [
+        "NEXT_PUBLIC_*"
+      ]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": [
+        "^typecheck"
+      ]
     },
     "lint": {},
     "test": {
@@ -17,6 +27,12 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "@kinetic/web#typecheck": {
+      "dependsOn": [
+        "^typecheck",
+        "@kinetic/web#build"
+      ]
     }
   }
 }
