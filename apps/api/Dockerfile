@@ -1,7 +1,7 @@
 # Kinetic backend API
 # Build from the repository root (the API serves agent files from apps/agent/ and images/jupyter/):
 #   docker build -f apps/api/Dockerfile -t kinetic-backend .
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
