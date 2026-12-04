@@ -2,7 +2,7 @@
 #   docker build -f apps/web/Dockerfile --build-arg NEXT_PUBLIC_BACKEND_URL=https://api.example.org -t kinetic-frontend .
 # NEXT_PUBLIC_* values are compiled into the browser bundle, so they are build arguments.
 # BACKEND_INTERNAL_URL is read at runtime by the server-side proxy.
-FROM node:20-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /repo
 ARG NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 ARG NEXT_PUBLIC_RELEASES_URL=
@@ -21,7 +21,7 @@ COPY packages packages
 COPY apps/web apps/web
 RUN npm run build -w @kinetic/web
 
-FROM node:20-alpine
+FROM node:25-alpine
 WORKDIR /repo
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build --chown=node:node /repo /repo
