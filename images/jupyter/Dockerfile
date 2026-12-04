@@ -2,7 +2,7 @@
 # Base: NVIDIA CUDA 12.1 + cuDNN 8 Runtime on Ubuntu 22.04
 # Standard: Matches RunPod / Lambda Labs / Colab environment
 
-FROM nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04
+FROM nvidia/cuda:12.2.2-cudnn8-runtime-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
