@@ -1,6 +1,6 @@
 {
   "name": "@kinetic/desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Kinetic Provider: share your GPU with your community, watch renter sessions, and manage people",
   "main": "electron/main.js",
   "author": {
@@ -37,8 +37,8 @@
         "to": "host-agent",
         "filter": [
           "**/*",
-          "!__pycache__/**",
-          "!*.pyc",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
           "!tests/**",
           "!.env",
           "!machine_key.txt",
@@ -130,7 +130,7 @@
     }
   },
   "dependencies": {
-    "electron-updater": "^6.6.2",
+    "electron-updater": "^6.8.11",
     "systeminformation": "^5.25.1"
   },
   "devDependencies": {
@@ -142,8 +142,8 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^5.0.0",
     "concurrently": "^9.1.0",
-    "electron": "33.4.11",
-    "electron-builder": "^25.1.8",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "lucide-react": "^0.511.0",
     "openapi-fetch": "^0.17.0",
     "react": "^19.2.0",

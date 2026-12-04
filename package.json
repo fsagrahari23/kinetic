@@ -29,7 +29,11 @@
     "node": ">=20"
   },
   "allowScripts": {
-    "electron@33.4.11": true,
+    "electron@45.6.1": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "tar": "^8.1.2",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.10"
   }
 }
