@@ -131,13 +131,13 @@
   },
   "dependencies": {
     "electron-updater": "^6.6.2",
-    "systeminformation": "^5.25.1"
+    "systeminformation": "^5.33.33"
   },
   "devDependencies": {
     "@kinetic/api-client": "*",
     "@kinetic/ui": "*",
     "@tailwindcss/vite": "^4",
-    "@tanstack/react-query": "^5.80.0",
+    "@tanstack/react-query": "^5.108.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^5.0.0",
@@ -146,8 +146,8 @@
     "electron-builder": "^25.1.8",
     "lucide-react": "^0.511.0",
     "openapi-fetch": "^0.17.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^7.0.0",
