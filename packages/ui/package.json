@@ -19,14 +19,14 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",
-    "radix-ui": "^1.4.2",
+    "radix-ui": "^1.8.4",
     "sonner": "^2.0.5",
     "tailwind-merge": "^3.3.0"
   },
