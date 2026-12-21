@@ -23,7 +23,7 @@
     "release:desktop": "node scripts/release-desktop.mjs"
   },
   "devDependencies": {
-    "turbo": "^2.5.0"
+    "turbo": "^2.11.17"
   },
   "engines": {
     "node": ">=20"
